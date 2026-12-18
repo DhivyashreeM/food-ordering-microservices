@@ -1,0 +1,139 @@
+# Render Blueprint: deploys the 8 services and the gateway as 9 separate web services.
+#
+# BEFORE YOU USE IT: replace dhivya-food (it appears many times) with a prefix that is
+# unique to you, for example your register number in lowercase: ku24cs101
+# Use find-and-replace in VS Code, then commit and push.
+#
+# Why: free Render web services cannot receive private-network traffic, so the
+# services call each other on their public https://<name>.onrender.com addresses.
+# Those addresses are only predictable if each service name is unique on Render.
+services:
+  - type: web
+    name: dhivya-food-user-service
+    runtime: python
+    plan: free
+    rootDir: user_service
+    buildCommand: pip install -r requirements.txt
+    startCommand: gunicorn app:app --timeout 120
+    healthCheckPath: /health
+    envVars:
+      - key: REQUEST_TIMEOUT
+        value: "90"
+  - type: web
+    name: dhivya-food-restaurant-service
+    runtime: python
+    plan: free
+    rootDir: restaurant_service
+    buildCommand: pip install -r requirements.txt
+    startCommand: gunicorn app:app --timeout 120
+    healthCheckPath: /health
+    envVars:
+      - key: REQUEST_TIMEOUT
+        value: "90"
+  - type: web
+    name: dhivya-food-menu-service
+    runtime: python
+    plan: free
+    rootDir: menu_service
+    buildCommand: pip install -r requirements.txt
+    startCommand: gunicorn app:app --timeout 120
+    healthCheckPath: /health
+    envVars:
+      - key: REQUEST_TIMEOUT
+        value: "90"
+      - key: RESTAURANT_SERVICE_URL
+        value: https://dhivya-food-restaurant-service.onrender.com
+  - type: web
+    name: dhivya-food-cart-service
+    runtime: python
+    plan: free
+    rootDir: cart_service
+    buildCommand: pip install -r requirements.txt
+    startCommand: gunicorn app:app --timeout 120
+    healthCheckPath: /health
+    envVars:
+      - key: REQUEST_TIMEOUT
+        value: "90"
+      - key: MENU_SERVICE_URL
+        value: https://dhivya-food-menu-service.onrender.com
+  - type: web
+    name: dhivya-food-order-service
+    runtime: python
+    plan: free
+    rootDir: order_service
+    buildCommand: pip install -r requirements.txt
+    startCommand: gunicorn app:app --timeout 120
+    healthCheckPath: /health
+    envVars:
+      - key: REQUEST_TIMEOUT
+        value: "90"
+      - key: USER_SERVICE_URL
+        value: https://dhivya-food-user-service.onrender.com
+      - key: CART_SERVICE_URL
+        value: https://dhivya-food-cart-service.onrender.com
+      - key: TRACKING_SERVICE_URL
+        value: https://dhivya-food-tracking-service.onrender.com
+  - type: web
+    name: dhivya-food-payment-service
+    runtime: python
+    plan: free
+    rootDir: payment_service
+    buildCommand: pip install -r requirements.txt
+    startCommand: gunicorn app:app --timeout 120
+    healthCheckPath: /health
+    envVars:
+      - key: REQUEST_TIMEOUT
+        value: "90"
+      - key: ORDER_SERVICE_URL
+        value: https://dhivya-food-order-service.onrender.com
+  - type: web
+    name: dhivya-food-tracking-service
+    runtime: python
+    plan: free
+    rootDir: tracking_service
+    buildCommand: pip install -r requirements.txt
+    startCommand: gunicorn app:app --timeout 120
+    healthCheckPath: /health
+    envVars:
+      - key: REQUEST_TIMEOUT
+        value: "90"
+      - key: DELIVERY_SERVICE_URL
+        value: https://dhivya-food-delivery-service.onrender.com
+  - type: web
+    name: dhivya-food-delivery-service
+    runtime: python
+    plan: free
+    rootDir: delivery_service
+    buildCommand: pip install -r requirements.txt
+    startCommand: gunicorn app:app --timeout 120
+    healthCheckPath: /health
+    envVars:
+      - key: REQUEST_TIMEOUT
+        value: "90"
+  - type: web
+    name: dhivya-food-api-gateway
+    runtime: python
+    plan: free
+    rootDir: api_gateway
+    buildCommand: pip install -r requirements.txt
+    startCommand: gunicorn app:app --timeout 120
+    healthCheckPath: /api/health
+    envVars:
+      - key: REQUEST_TIMEOUT
+        value: "90"
+      - key: USER_SERVICE_URL
+        value: https://dhivya-food-user-service.onrender.com
+      - key: RESTAURANT_SERVICE_URL
+        value: https://dhivya-food-restaurant-service.onrender.com
+      - key: MENU_SERVICE_URL
+        value: https://dhivya-food-menu-service.onrender.com
+      - key: CART_SERVICE_URL
+        value: https://dhivya-food-cart-service.onrender.com
+      - key: ORDER_SERVICE_URL
+        value: https://dhivya-food-order-service.onrender.com
+      - key: PAYMENT_SERVICE_URL
+        value: https://dhivya-food-payment-service.onrender.com
+      - key: TRACKING_SERVICE_URL
+        value: https://dhivya-food-tracking-service.onrender.com
+      - key: DELIVERY_SERVICE_URL
+        value: https://dhivya-food-delivery-service.onrender.com
